@@ -42,44 +42,12 @@ pipeline {
             }
         }
 
-        stage('Terraform Plan') {
-            steps {
-                script {
-                    if (params.ACTION == 'destroy') {
-                        sh 'terraform plan -destroy -out=tfplan'
-                    } else {
-                        sh 'terraform plan -out=tfplan'
-                    }
-                }
-            }
-        }
-
         stage('Terraform Apply') {
-            when {
-                expression {
-                    params.ACTION == 'apply'
-                }
-            }
             steps {
-                input message: 'Approve Terraform Apply?'
-
-                sh 'terraform apply -auto-approve tfplan'
+                sh 'terraform apply -auto-approve'
             }
         }
 
-        stage('Terraform Destroy') {
-            when {
-                expression {
-                    params.ACTION == 'destroy'
-                }
-            }
-            steps {
-                input message: 'Approve Terraform Destroy?'
-
-                sh 'terraform apply -auto-approve tfplan'
-            }
-        }
-    }
 
     post {
         success {
