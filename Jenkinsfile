@@ -5,9 +5,27 @@ pipeline {
     parameters {
         choice(
             name: 'ACTION',
-            choices: ['plan', 'apply'],
+            choices: ['plan', 'apply', 'destroy'],
             description: 'Select Terraform operation'
         )
+
+        string(
+            name: 'FILE_NAME',
+            defaultValue: 'terraform_from_jenkins.txt',
+            description: 'Enter the file name'
+        )
+
+        string(
+            name: 'FILE_CONTENT',
+            defaultValue: 'Created through Jenkins pipeline!',
+            description: 'Enter the file content'
+        )
+    }
+
+    environment {
+        TF_IN_AUTOMATION = 'true'
+        TF_VAR_file_name = "${params.FILE_NAME}"
+        TF_VAR_file_content = "${params.FILE_CONTENT}"
     }
 
     stages {
@@ -15,12 +33,6 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-            }
-        }
-
-        stage('Terraform Version') {
-            steps {
-                sh 'terraform version'
             }
         }
 
@@ -61,22 +73,31 @@ pipeline {
                 }
             }
             steps {
-                
-
+                input message: 'Approve Terraform Apply?'
                 sh 'terraform apply -auto-approve tfplan'
             }
         }
 
+        stage('Terraform Destroy') {
+            when {
+                expression {
+                    params.ACTION == 'destroy'
+                }
+            }
+            steps {
+                input message: 'Approve Terraform Destroy?'
+                sh 'terraform apply -auto-approve tfplan'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Terraform pipeline completed successfully!'
+            echo 'Pipeline executed successfully!'
         }
 
         failure {
-            echo 'Terraform pipeline failed!'
+            echo 'Pipeline failed!'
         }
-
     }
 }
