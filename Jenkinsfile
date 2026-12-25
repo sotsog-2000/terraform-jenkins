@@ -5,7 +5,7 @@ pipeline {
     parameters {
         choice(
             name: 'ACTION',
-            choices: ['plan', 'apply', 'destroy'],
+            choices: ['plan', 'apply'],
             description: 'Select Terraform operation'
         )
     }
@@ -61,24 +61,12 @@ pipeline {
                 }
             }
             steps {
-                input message: 'Approve Terraform Apply?'
+                
 
                 sh 'terraform apply -auto-approve tfplan'
             }
         }
 
-        stage('Terraform Destroy') {
-            when {
-                expression {
-                    params.ACTION == 'destroy'
-                }
-            }
-            steps {
-                input message: 'Approve Terraform Destroy?'
-
-                sh 'terraform apply -auto-approve tfplan'
-            }
-        }
     }
 
     post {
@@ -90,8 +78,5 @@ pipeline {
             echo 'Terraform pipeline failed!'
         }
 
-        always {
-            cleanWs()
-        }
     }
 }
